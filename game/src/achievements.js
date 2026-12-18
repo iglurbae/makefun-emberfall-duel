@@ -1,0 +1,39 @@
+// achievements.js — twelve badges and lifetime stats, kept in localStorage
+// between visits. Unlocking shows a toast on the table and a chime.
+
+export const BADGES = [
+  { id: 'first-duel', name: 'First Embers', text: 'Finish your first duel' },
+  { id: 'exact-5', name: 'True Tongue', text: 'Land an exact bid of 5 or more' },
+  { id: 'nil-bid', name: 'Silent Table', text: 'Win a hand bidding zero tricks' },
+  { id: 'crown-clash', name: 'Crown Clash', text: 'Take a trick where two Crowns met' },
+  { id: 'burn-ko', name: 'Singed Finish', text: 'Win a duel on Ember burn damage' },
+  { id: 'ward-wall', name: 'The Green Wall', text: 'Hold a ward of 6 or more' },
+  { id: 'stoke-steal', name: 'Stolen Fire', text: 'Steal a trick by stoking' },
+  { id: 'sweep', name: 'Seven Lanterns', text: 'Take all seven tricks in a hand' },
+  { id: 'ladder-3', name: 'Halfway Up the Ash Steps', text: 'Beat the third rival' },
+  { id: 'champion', name: 'Champion of the Ember Court', text: 'Beat Captain Cindervane' },
+  { id: 'oracle', name: 'Fate Refused', text: 'Beat the Ash Oracle' },
+  { id: 'daily', name: 'Daily Ember', text: 'Finish a Daily Ember run' },
+];
+
+const KEY = 'emberfall-duel-v1';
+
+export function loadProgress() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return { unlockedRival: 0, badges: [], stats: { duels: 0, wins: 0, exactBids: 0, bestScore: 0 }, ...JSON.parse(raw) };
+  } catch { /* private mode: play without saving */ }
+  return { unlockedRival: 0, badges: [], stats: { duels: 0, wins: 0, exactBids: 0, bestScore: 0 } };
+}
+
+export function saveProgress(progress) {
+  try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch { /* ignore */ }
+}
+
+// Returns the badge definition when newly unlocked, else null.
+export function unlockBadge(progress, id) {
+  if (progress.badges.includes(id)) return null;
+  progress.badges.push(id);
+  saveProgress(progress);
+  return BADGES.find((b) => b.id === id) ?? null;
+}
