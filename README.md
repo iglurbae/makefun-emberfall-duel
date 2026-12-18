@@ -10,69 +10,95 @@ Entered in the make.fun bounty [Make the best card game](https://make.fun/bounty
 take — then outplay a rival who can see every card you hold.**
 
 Emberfall Duel is a complete, original card game for desktop browser,
-keyboard and mouse, static files with no network requests. Title screen,
-open table with both hands readable, life/score/bids always visible, and
-win and loss screens are all in the screenshots.
+keyboard and mouse, static files with no network requests. Title screen
+with campaign map, open table with both hands readable, life/score/bids/
+relics always visible, a relic draft between rivals, and win and loss
+screens are all in the screenshots.
 
 ## The duel
 
 - **36 original cards**: four suits told apart by colour *and* shape —
   Ember ▲ (flame), Tide ● (droplet), Thorn ❦ (leaf), Star ★ — ranks
-  Spark 1 through Crown 9.
+  Spark 1 through Crown 9, each face carrying a suit band, big rank
+  numeral, emblem art and its power in plain text.
 - **Bid first**: seven cards each, one turned up for trump. Name exactly
   how many tricks you will take. Exact wounds the rival for 3 + your bid;
-  miss and the wound is yours. The rival bids too, in secret.
+  miss and the wound is yours. The rival bids too, in secret. Trick pips
+  with a gold bid ring track both bids at a glance.
 - **Tricks**: follow suit if you can; highest of the led suit wins unless
   trump is played. The trick winner leads next — and their suit fires:
   Ember **burns** 1 life, Tide **mends** 1, Thorn **wards** +2, Star
-  **gathers** 2 embers and 15 score.
+  **gathers** 2 embers and 15 score. Floating labels announce every
+  effect over the winning card.
+- **Keyword ribbons** printed on every 1, 7, 8 and 9: ⚡ **SURGE** Sparks
+  pay +2 embers when played, ◉ **ECHO** Mirrors repeat their suit power
+  twice on a win, ⛨ **SHIELD** Storms raise +3 ward when they lose,
+  ♛ **CROWN** taxes the loser 1 extra life on a win.
 - **Embers**: Stoke (3) gives your card +4 to steal a trick; Mulligan (2,
-  once a hand) swaps a card with the deck. Star tricks refill your purse.
+  once a hand) swaps a card with the deck. Star tricks and Surge Sparks
+  refill your purse.
 - **Life totals** decide the duel across hands: you 24, rivals 20–34.
 
-## Six rivals, three modes, twelve badges
+## Campaign map, relic draft, six rivals
 
-Climb the Ember Court ladder — Pip the Kindling, Mara Tidecaller, Brother
-Thorn, Sella Star-Reader, Captain Cindervane and the Ash Oracle — each
-with a readable tell, honest trick estimation, cheapest-winner play,
-Crown-saving and stoke-steals that sharpen with skill. Or take a Quick
-duel, or the seeded **Daily Ember** (three hands, same deal all day).
-Twelve badges, lifetime stats and ladder progress persist in
-`localStorage`.
+Climb **the Ash Steps** — a winding campaign map of six open-table
+duellists: Pip the Kindling, Mara Tidecaller, Brother Thorn, Sella
+Star-Reader, Captain Cindervane and the Ash Oracle. Each has a readable
+tell, honest trick estimation (keywords included), cheapest-winner play,
+Crown-saving, Shield-ducking and stoke-steals that sharpen with skill —
+and a **signature relic** shown beside their name.
+
+Win a campaign duel and **draft 1 of 3 relics** — Ember Heart (+4 life),
+Gilded Purse, Thorn Sigil, Stoke Forge, Tide Charm, Star Lens,
+Crownbrand, Second Wind — which bend every later duel and persist in
+`localStorage`. Quick duels and the seeded **Daily Ember** (three hands,
+same deal all day) lend you one relic for the duel. Sixteen badges,
+lifetime stats, ladder progress and your relic cabinet all persist.
+A **deck viewer** shows all 36 cards with the keyword legend.
 
 ## Feel
 
-Cards deal in with weight, lift on hover, glow when trump, and slam into
-Crown Clash and Trump Crown banners; embers drift up the lamplit table,
-victory rains confetti, and every slide, flip, chime and flourish is
-synthesised live with WebAudio — no audio or image files at all.
+A midnight court under the aurora: drifting aurora ribbons, twinkling
+stars, ash-step peaks, rising embers. Cards deal in with weight, lift on
+hover, glow when trump, lunge when they take a trick and dim when they
+lose one; Crown Clash banners, floating power labels, a pulsing next-rival
+node, confetti on victory — and every slide, flip, surge zap, echo chime,
+shield clang and relic flourish is synthesised live with WebAudio. No
+audio or image files at all.
 
 ## Controls
 
 Mouse, or keys `0`–`7` to bid/play, `←`/`→` + `Enter` to choose, `S`
-stoke, `M` mulligan, `H` help, `Esc` close.
+stoke, `M` mulligan, `D` deck viewer, `H` help, `1`–`3` to claim a relic,
+`Esc` close. Map nodes are clickable — replay anyone you have beaten.
 
 ## Run it
 
 ```sh
 node serve.ts            # serves game/ at http://localhost:8080
+node --test tests/engine.test.mjs   # rules tests (pure engine/AI/relics)
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # hand-in + dossier
 ```
+
+Screenshot scenes are deterministic renders of the real game state:
+`?shot=title|cover|draft|win|loss|full|deck`.
 
 ## Source layout
 
 | File | Job |
 | --- | --- |
 | `game/index.html` | page shell |
-| `game/styles.css` | lamplit table, parchment cards, banners |
-| `game/src/cards.js` | suits, deck, seeded shuffle, SVG suit art |
-| `game/src/rivals.js` | the six-rival campaign ladder |
+| `game/styles.css` | aurora court, baize table, ribbon cards, map, draft |
+| `game/src/cards.js` | suits, keywords, deck, seeded shuffle, SVG suit art |
+| `game/src/relics.js` | eight relics, draft logic, SVG relic art |
+| `game/src/rivals.js` | the six-rival ladder and their signature relics |
 | `game/src/engine.js` | pure rules: deal, trick strength, powers, bids |
 | `game/src/ai.js` | rival bidding and card play heuristics |
 | `game/src/audio.js` | WebAudio synth sound effects |
-| `game/src/achievements.js` | badges and saved progress |
-| `game/src/render.js` | title, table, bid, settlement, win/loss screens |
+| `game/src/achievements.js` | badges, relics and saved progress |
+| `game/src/render.js` | title/map, table, draft, deck, win/loss screens |
 | `game/src/main.js` | state machine, input, screenshot scenes |
+| `tests/engine.test.mjs` | Node rules tests |
 | `main.ts` | hand-in program writing the dossier |
 | `vendor/makefun-game.ts` | kit library, unchanged |
 

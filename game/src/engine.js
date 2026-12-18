@@ -1,6 +1,6 @@
 // engine.js — pure Emberfall rules: dealing, trick strength, suit powers,
-// bid settlement and damage. No DOM here, so the rules can be unit-tested
-// in Node exactly as the browser runs them.
+// rank keywords, bid settlement and damage. No DOM here, so the rules can
+// be unit-tested in Node exactly as the browser runs them.
 
 import { buildDeck, shuffle, sortHand } from './cards.js';
 
@@ -9,6 +9,9 @@ export const PLAYER_LIFE = 24;
 export const STOKE_COST = 3;
 export const STOKE_BONUS = 4;
 export const MULLIGAN_COST = 2;
+export const SURGE_EMBERS = 2; // ⚡ SURGE (rank 1): embers on play
+export const SHIELD_WARD = 3; // ⛨ SHIELD (rank 8): ward when it loses
+export const CROWN_TAX = 1; // ♛ CROWN (rank 9): bonus damage on a win
 
 // Deal a hand: seven cards each, the next card turned face-up sets trump,
 // and the rest of the deck stays for mulligans.
@@ -53,17 +56,21 @@ export function legalCards(hand, ledSuit) {
 
 // What winning a trick with this suit does, described for the log and
 // applied by applySuitPower to a { life, ward, embers, score } duellist.
-export function suitPower(suit) {
+// Relic bonuses ride in through opts: Tide Charm deepens Mend, Star Lens
+// sweetens Gather. ECHO simply calls this twice.
+export function suitPower(suit, opts = {}) {
+  const mend = 1 + (opts.mendBonus ?? 0);
+  const gather = 2 + (opts.gatherBonus ?? 0);
   return {
     ember: { kind: 'burn', amount: 1, label: 'BURN −1 life' },
-    tide: { kind: 'mend', amount: 1, label: 'MEND +1 life' },
+    tide: { kind: 'mend', amount: mend, label: `MEND +${mend} life` },
     thorn: { kind: 'ward', amount: 2, label: 'WARD +2' },
-    star: { kind: 'gather', amount: 2, label: 'GATHER +2 embers' },
+    star: { kind: 'gather', amount: gather, label: `GATHER +${gather} embers` },
   }[suit];
 }
 
-export function applySuitPower(winner, loser, suit, maxLife) {
-  const power = suitPower(suit);
+export function applySuitPower(winner, loser, suit, maxLife, opts = {}) {
+  const power = suitPower(suit, opts);
   if (power.kind === 'burn') dealDamage(loser, power.amount);
   if (power.kind === 'mend') winner.life = Math.min(maxLife, winner.life + power.amount);
   if (power.kind === 'ward') winner.ward += power.amount;
@@ -85,9 +92,12 @@ export function dealDamage(duellist, amount) {
 // Bid settlement: an exact bid wounds the other duellist for 3 + bid and
 // scores; a missed bid wounds the bidder for the miss plus 2. Both bids
 // settle, so a hand can hurt both sides — bidding is the real duel.
-export function settleBid(bid, tricks) {
+export function settleBid(bid, tricks, opts = {}) {
   if (bid === tricks) {
-    return { exact: true, damageToOther: 3 + bid, damageToSelf: 0, score: 50 + bid * 10 };
+    return {
+      exact: true, damageToOther: 3 + bid, damageToSelf: 0,
+      score: 50 + bid * 10 + (opts.scoreBonus ?? 0),
+    };
   }
   const miss = Math.abs(bid - tricks);
   return { exact: false, damageToOther: 0, damageToSelf: miss + 2, score: 0 };

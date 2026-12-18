@@ -1,5 +1,5 @@
-// achievements.js — twelve badges and lifetime stats, kept in localStorage
-// between visits. Unlocking shows a toast on the table and a chime.
+// achievements.js — sixteen badges, owned relics and lifetime stats, kept
+// in localStorage between visits. Unlocking shows a toast on the table.
 
 export const BADGES = [
   { id: 'first-duel', name: 'First Embers', text: 'Finish your first duel' },
@@ -10,6 +10,10 @@ export const BADGES = [
   { id: 'ward-wall', name: 'The Green Wall', text: 'Hold a ward of 6 or more' },
   { id: 'stoke-steal', name: 'Stolen Fire', text: 'Steal a trick by stoking' },
   { id: 'sweep', name: 'Seven Lanterns', text: 'Take all seven tricks in a hand' },
+  { id: 'echo-double', name: 'Echo Chamber', text: 'Win a trick with an ECHO Mirror' },
+  { id: 'shield-reply', name: 'Aegis Answer', text: 'Lose a trick with a SHIELD Storm and raise its ward' },
+  { id: 'spark-surge', name: 'Spark Surge', text: 'Play a SURGE Spark and refuel' },
+  { id: 'relic-bearer', name: 'Relic Bearer', text: 'Claim your first relic in the draft' },
   { id: 'ladder-3', name: 'Halfway Up the Ash Steps', text: 'Beat the third rival' },
   { id: 'champion', name: 'Champion of the Ember Court', text: 'Beat Captain Cindervane' },
   { id: 'oracle', name: 'Fate Refused', text: 'Beat the Ash Oracle' },
@@ -18,12 +22,26 @@ export const BADGES = [
 
 const KEY = 'emberfall-duel-v1';
 
+function freshProgress() {
+  return {
+    unlockedRival: 0, badges: [], relics: [],
+    stats: { duels: 0, wins: 0, exactBids: 0, bestScore: 0 },
+  };
+}
+
 export function loadProgress() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { unlockedRival: 0, badges: [], stats: { duels: 0, wins: 0, exactBids: 0, bestScore: 0 }, ...JSON.parse(raw) };
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const progress = { ...freshProgress(), ...parsed };
+      if (!Array.isArray(progress.badges)) progress.badges = [];
+      if (!Array.isArray(progress.relics)) progress.relics = [];
+      progress.stats = { ...freshProgress().stats, ...(parsed.stats ?? {}) };
+      return progress;
+    }
   } catch { /* private mode: play without saving */ }
-  return { unlockedRival: 0, badges: [], stats: { duels: 0, wins: 0, exactBids: 0, bestScore: 0 } };
+  return freshProgress();
 }
 
 export function saveProgress(progress) {

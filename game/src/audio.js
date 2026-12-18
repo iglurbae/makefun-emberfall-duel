@@ -68,4 +68,10 @@ export const sounds = {
   exactBid() { [659, 880, 1175].forEach((f, i) => tone(f, i * 0.09, 0.25, 'triangle', 0.09)); },
   win() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, i * 0.13, 0.5, 'triangle', 0.11)); },
   loss() { [440, 349, 293, 220].forEach((f, i) => tone(f, i * 0.18, 0.55, 'triangle', 0.1)); },
+  surge() { tone(1180, 0, 0.16, 'square', 0.045, 1760); tone(1760, 0.07, 0.14, 'triangle', 0.06); },
+  echo() { tone(740, 0, 0.2, 'sine', 0.09); tone(740, 0.16, 0.26, 'sine', 0.06); tone(1108, 0.32, 0.3, 'sine', 0.05); },
+  shield() { tone(196, 0, 0.3, 'triangle', 0.12, 147); noise(0, 0.1, 0.05, 900); tone(587, 0.04, 0.22, 'sine', 0.05); },
+  crown() { tone(392, 0, 0.24, 'triangle', 0.1); tone(523, 0.08, 0.3, 'triangle', 0.1); tone(784, 0.16, 0.4, 'triangle', 0.09); },
+  relic() { [659, 831, 988, 1318].forEach((f, i) => tone(f, i * 0.11, 0.45, 'sine', 0.09)); noise(0.1, 0.3, 0.02, 4200); },
+  draft() { tone(494, 0, 0.3, 'sine', 0.07); tone(740, 0.12, 0.4, 'sine', 0.07); },
 };
