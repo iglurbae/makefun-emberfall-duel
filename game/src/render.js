@@ -2,6 +2,8 @@
 // hands face-up, trick pips, relic chips, floating power labels), the relic
 // draft, deck viewer, bid panel, settlement, win/loss, how-to and badges.
 // Pure string building from state; main.js owns the state and the events.
+// The table keeps one hero — the two trick cards — with everything else in
+// a single tidy strip per side, so a screenshot reads in one glance.
 
 import { SUITS, SUIT_IDS, RANK_NAMES, KEYWORDS, suitArt, makeCard, buildDeck } from './cards.js';
 import { RIVALS } from './rivals.js';
@@ -10,19 +12,19 @@ import { relicById, draftOption, relicArt } from './relics.js';
 import { legalCards } from './engine.js';
 
 const KEYWORD_SHORT = {
-  surge: '⚡ SURGE +2 pollen',
+  surge: '⚡ SURGE +2 embers',
   echo: '◉ ECHO ×2 power',
   shield: '⛨ SHIELD ward +3',
   crown: '♛ CROWN tax −1',
 };
 
-// Layered daylight glasshouse: sun rays, glass arches, a bright sun, green
-// hills and drifting pollen. Pure CSS/SVG, deterministic for screenshots.
+// Layered ember-court night: a low hearth glow, court arches, drifting
+// sparks and a thin aurora. Pure CSS/SVG, deterministic for screenshots.
 export function backdrop(emberCount = 22) {
   let stars = '';
   for (let i = 0; i < 46; i += 1) {
     const left = (i * 23.7 + 4) % 100;
-    const top = (i * 11.3 + 2) % 46;
+    const top = (i * 11.3 + 2) % 52;
     const size = 1.5 + ((i * 7) % 3);
     stars += `<i style="left:${left}%;top:${top}%;width:${size}px;height:${size}px;animation-delay:-${(i % 9) * 0.7}s"></i>`;
   }
@@ -35,19 +37,15 @@ export function backdrop(emberCount = 22) {
     sparks += `<i style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${duration}s;animation-delay:${delay}s"></i>`;
   }
   return `<div class="sky" aria-hidden="true">
-    <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+    <div class="aurora a1"></div><div class="aurora a2"></div>
     <div class="stars">${stars}</div><div class="moon"></div>
     <svg class="arches" viewBox="0 0 1280 720" preserveAspectRatio="none">
-      <g fill="none" stroke="rgba(30,70,52,.16)" stroke-width="5">
+      <g fill="none" stroke="rgba(255,170,90,.13)" stroke-width="5">
         <path d="M-40 720 V330 Q240 40 520 330 V720"/>
         <path d="M300 720 V300 Q640 -30 980 300 V720"/>
         <path d="M760 720 V330 Q1040 40 1320 330 V720"/>
         <path d="M-40 300 H1320" stroke-width="3"/>
       </g>
-    </svg>
-    <svg class="peaks" viewBox="0 0 1280 180" preserveAspectRatio="none">
-      <polygon points="0,180 0,120 150,58 300,116 470,38 640,104 820,30 990,96 1140,52 1280,108 1280,180" fill="#9db98a" opacity=".55"/>
-      <polygon points="0,180 0,150 190,92 360,142 560,78 760,136 950,84 1120,132 1280,96 1280,180" fill="#6f9a5e" opacity=".6"/>
     </svg>
     <div class="embers">${sparks}</div>
   </div>`;
@@ -71,7 +69,7 @@ export function cardHtml(card, options = {}) {
     + `${options.trump ? '<span class="trump-tag">★ TRUMP</span>' : ''}`
     + `${suitArt(card.suit)}<span class="card-name">${RANK_NAMES[card.rank]} of ${suit.name}s</span>`
     + `${foot}<span class="corner br"><b>${card.rank}</b>${suit.glyph}</span>`
-    + `${options.stoked ? '<span class="stoked-tag">🌿 GRAFTED +4</span>' : ''}`;
+    + `${options.stoked ? '<span class="stoked-tag">🔥 STOKED +4</span>' : ''}`;
   const style = options.delay ? ` style="animation-delay:${options.delay}ms"` : '';
   const label = `${card.name}, value ${card.rank}${keyword ? `, ${keyword.name}: ${keyword.text}` : ''}${options.trump ? ', trump' : ''}`;
   if (options.action) {
@@ -107,6 +105,9 @@ function relicChip(id, extra = '') {
   return `<span class="relic-chip ${extra}" title="${relic.name} — ${relic.text}">${relicArt(id)}${relic.name}</span>`;
 }
 
+// One tidy identity block per duellist: portrait medallion (suit sigil +
+// monogram badge, so every rival is distinct), name, title, life/ward/
+// embers in one row, bid pips beneath. Nothing else competes with it.
 function duellistBlock(who, state) {
   const side = who === 'player' ? state.player : state.foe;
   const lifePct = Math.max(0, Math.min(100, (side.life / side.maxLife) * 100));
@@ -121,9 +122,10 @@ function duellistBlock(who, state) {
     : state.rival.title;
   const ring = isPlayer ? '#ffb35c' : state.rival.colour;
   const sigil = isPlayer ? 'ember' : state.rival.sigil;
+  const mark = isPlayer ? 'YOU' : state.rival.mark;
   const relic = isPlayer ? '' : relicChip(state.rival.relic, 'foe-relic');
   return `<div class="duellist-id">
-    <div class="portrait" style="--ring:${ring}">${suitArt(sigil)}</div>
+    <div class="portrait" style="--ring:${ring}">${suitArt(sigil)}<span class="portrait-mark" style="background:${ring}">${mark}</span></div>
     <div class="id-text">
       <p class="name">${name} ${relic}</p>
       <p class="title">${title}</p>
@@ -131,15 +133,16 @@ function duellistBlock(who, state) {
         <span class="life-bar ${isPlayer ? '' : 'foe'}"><i style="width:${lifePct}%"></i></span>
         <span class="chip">❤ ${Math.max(0, side.life)}/${side.maxLife}</span>
         ${side.ward > 0 ? `<span class="chip ward-chip">🛡 ward ${side.ward}</span>` : ''}
-        <span class="chip">🌼 ${side.embers} pollen</span>
+        <span class="chip">🔥 ${side.embers} embers</span>
       </div>
       ${pipsHtml(who, state)}
     </div>
   </div>`;
 }
 
-// The Glasshouse Steps campaign map: a winding path of six rival nodes.
-// Beaten and next nodes are buttons (replay anyone beaten); locked dim.
+// The Ember Court campaign map: a winding path of six rival nodes with
+// progress in the header. Beaten and next nodes are buttons (replay
+// anyone beaten); locked nodes dim.
 const NODE_POS = [
   { x: 9, y: 89 }, { x: 31, y: 75 }, { x: 12, y: 57 },
   { x: 36, y: 42 }, { x: 68, y: 23 }, { x: 90, y: 9 },
@@ -167,22 +170,32 @@ export function campaignMap(state, compact = false) {
       : `<button type="button" class="${cls}" style="${style}" data-action="fight" data-index="${i}" aria-label="Face ${rival.name}">${inner}</button>`;
   }).join('');
   return `<section class="campaign-map ${compact ? 'compact' : ''}">
-    <h2>🌿 THE GLASSHOUSE STEPS <span>${beatenCount}/6 beaten · draft a relic per win</span></h2>
+    <h2>⚔ THE EMBER COURT <span>${beatenCount}/6 beaten · draft a relic per win</span></h2>
     <div class="map-field">
       <svg class="map-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <polyline points="${points}" fill="none" stroke="rgba(200,85,46,.30)" stroke-width="2.6" stroke-linecap="round"/>
-        <polyline points="${points}" fill="none" stroke="#c8552e" stroke-width="0.9" stroke-dasharray="2.4 2" stroke-linecap="round"/>
+        <polyline points="${points}" fill="none" stroke="rgba(255,170,90,.28)" stroke-width="2.6" stroke-linecap="round"/>
+        <polyline points="${points}" fill="none" stroke="#ffb35c" stroke-width="0.9" stroke-dasharray="2.4 2" stroke-linecap="round"/>
       </svg>
       ${nodes}
     </div>
   </section>`;
 }
 
+// The three-step how-to strip: the whole game in one line of the title
+// screen, so a first glance already teaches the bid.
+function howtoStrip() {
+  return `<ol class="howto-strip">
+    <li><b>1 · BID</b><span>Both hands face-up. Name exactly how many of the 7 tricks you will take.</span></li>
+    <li><b>2 · PLAY</b><span>Follow suit if you can — trump beats all. Winning suits burn, mend, ward, gather.</span></li>
+    <li><b>3 · LAND IT</b><span>Exact bid wounds the rival for 3 + bid. Miss, and the wound is yours.</span></li>
+  </ol>`;
+}
+
 export function renderTitle(state) {
   const fan = [makeCard('ember', 9), makeCard('tide', 7), makeCard('thorn', 8), makeCard('star', 1)]
     .map((card, i) => cardHtml(card, { size: 'large', trump: i === 0 })).join('');
   const powers = Object.values(SUITS)
-    .map((s) => `<span class="chip" style="color:${s.deep}">${s.glyph} ${s.name} — ${s.power}</span>`).join('');
+    .map((s) => `<span class="chip" style="color:${s.colour}">${s.glyph} ${s.name} — ${s.power}</span>`).join('');
   const nextRival = RIVALS[Math.min(state.progress.unlockedRival, RIVALS.length - 1)];
   const owned = state.progress.relics ?? [];
   const relicRow = owned.length > 0
@@ -192,10 +205,11 @@ export function renderTitle(state) {
   <div class="screen">
     <div class="title-layout">
       <section>
-        <p class="kicker">THE GLASSHOUSE DUEL · BOTH HANDS FACE-UP</p>
-        <h1 class="game-title"><span class="t-green">VERDANT</span><br><span class="t-clay">VAULT</span></h1>
+        <p class="kicker">AN OPEN-TABLE CARD DUEL · BOTH HANDS FACE-UP</p>
+        <h1 class="game-title"><span class="t-cream">EMBERFALL</span><br><span class="t-flame">DUEL</span></h1>
         <p class="tagline">Bid exactly how many of the seven tricks you will take —
         then outplay six rivals who can see every card you hold.</p>
+        ${howtoStrip()}
         <div class="title-fan">${fan}</div>
         <div class="suit-powers">${powers}</div>
       </section>
@@ -204,7 +218,7 @@ export function renderTitle(state) {
         <nav class="menu">
           <button class="btn primary wide" data-action="campaign">⚔ Campaign — face ${nextRival.name}</button>
           <button class="btn" data-action="quick">Quick duel</button>
-          <button class="btn" data-action="daily">✿ Daily Bloom</button>
+          <button class="btn" data-action="daily">★ Daily Ember</button>
           <button class="btn" data-action="deck">🂡 Deck viewer</button>
           <button class="btn" data-action="howto">How to play</button>
           <button class="btn" data-action="badges">🏅 Badges ${state.progress.badges.length}/${BADGES.length}</button>
@@ -214,7 +228,7 @@ export function renderTitle(state) {
       </section>
     </div>
     <p class="footer-note">Mouse or <kbd>1</kbd>–<kbd>7</kbd> play a card · <kbd>←</kbd><kbd>→</kbd> + <kbd>Enter</kbd> choose ·
-    <kbd>S</kbd> graft · <kbd>M</kbd> mulligan · <kbd>D</kbd> deck · <kbd>H</kbd> help · score, life, bids and relics always on the table</p>
+    <kbd>S</kbd> stoke · <kbd>M</kbd> mulligan · <kbd>D</kbd> deck · <kbd>H</kbd> help · score, life, bids and relics always on the table</p>
   </div>${state.overlay ? renderOverlay(state) : ''}`;
 }
 
@@ -251,21 +265,21 @@ export function renderTable(state) {
     selected: state.selected === i,
   })).join('');
   const trump = SUITS[state.trumpSuit];
-  const log = state.log.slice(0, 5).map((line) => `<li>${line}</li>`).join('');
-  const modeLabel = state.mode === 'daily' ? `Daily Bloom · hand ${state.handNo}/3`
+  // Table talk, trimmed to the last three beats at readable size — the
+  // depth (rival reasoning, keyword fires) without the wall of text.
+  const log = state.log.slice(0, 3).map((line) => `<li>${line}</li>`).join('');
+  const modeLabel = state.mode === 'daily' ? `Daily Ember · hand ${state.handNo}/3`
     : state.mode === 'quick' ? 'Quick duel' : `Campaign ${state.rivalIndex + 1}/6`;
-  const keywordLegend = Object.values(KEYWORDS)
-    .map((k) => `<li><b style="color:${k.colour};background:${k.bg}">${KEYWORD_SHORT[k.id]}</b></li>`).join('');
   const activeRelics = (state.relics ?? []).map((id) => relicChip(id)).join('')
     || '<span class="chip dim-chip">no relic this duel</span>';
   return `${backdrop(18)}
   <div class="screen table-screen">
     <header class="topbar">
-      <span class="brand">🌿 VERDANT VAULT</span>
+      <span class="brand">🔥 EMBERFALL DUEL</span>
       <span class="chip">${modeLabel}</span>
       <span class="chip">hand ${state.handNo} · trick ${Math.min(state.trickNo, 7)}</span>
-      ${state.bidStreak >= 2 ? `<span class="chip streak-chip">✿ streak ×${state.bidStreak}</span>` : ''}
-      <span class="chip" style="color:${trump.deep}">★ trump: ${trump.name} ${trump.glyph}</span>
+      ${state.bidStreak >= 2 ? `<span class="chip streak-chip">🔥 streak ×${state.bidStreak}</span>` : ''}
+      <span class="chip" style="color:${trump.colour}">★ trump: ${trump.name} ${trump.glyph}</span>
       <span class="spacer"></span>
       <span class="chip score-chip">⭐ score ${state.player.score}</span>
       <button class="btn small" data-action="deck">🂡 deck</button>
@@ -285,8 +299,7 @@ export function renderTable(state) {
           ${cardHtml(state.trumpCard, { size: 'foe-hand', trump: true })}
           <div class="card foe-hand card-back"><span>✦</span><small>${state.deckCount} left</small></div>
         </div>
-        <p>Trump is <b style="color:${trump.deep}">${trump.name}</b> — ${trump.powerText}.</p>
-        <ul class="kw-legend">${keywordLegend}</ul>
+        <p>Trump is <b style="color:${trump.colour}">${trump.name}</b> — ${trump.powerText}.</p>
       </div>
       <div class="trick-zone">${trickSlot(state, 'foe')}<div class="vs-medal">VS</div>${trickSlot(state, 'player')}</div>
       <div class="log-box"><h3>TABLE TALK</h3><ul>${log}</ul></div>
@@ -298,8 +311,8 @@ export function renderTable(state) {
     </section>
 
     <footer class="action-bar">
-      <button class="btn small ${state.stokeArmed ? 'armed' : ''}" data-action="stoke" ${state.player.embers < state.stokeCost || state.phase !== 'play' ? 'disabled' : ''}>🌿 Graft +4 · ${state.stokeCost}🌼 [S]</button>
-      <button class="btn small ${state.mulliganArmed ? 'armed' : ''}" data-action="mulligan" ${state.player.embers < state.mulliganCost || state.mulliganUsed || state.phase !== 'play' ? 'disabled' : ''}>↻ Mulligan · ${state.mulliganCost === 0 ? 'free' : `${state.mulliganCost}🌼`} [M]</button>
+      <button class="btn small ${state.stokeArmed ? 'armed' : ''}" data-action="stoke" ${state.player.embers < state.stokeCost || state.phase !== 'play' ? 'disabled' : ''}>🔥 Stoke +4 · ${state.stokeCost} embers [S]</button>
+      <button class="btn small ${state.mulliganArmed ? 'armed' : ''}" data-action="mulligan" ${state.player.embers < state.mulliganCost || state.mulliganUsed || state.phase !== 'play' ? 'disabled' : ''}>↻ Mulligan · ${state.mulliganCost === 0 ? 'free' : `${state.mulliganCost} embers`} [M]</button>
       <span class="action-relics">✦ ${activeRelics}</span>
       <span class="spacer"></span>
       <span class="chip dim-chip">keys 1–${Math.max(1, state.playerHand.length)} play</span>
@@ -320,7 +333,7 @@ function renderBidPanel(state) {
   const foeRelic = relicById(state.rival.relic);
   return `<div class="overlay"><div class="panel">
     <h2>Bid your tricks</h2>
-    <p>Trump is <b style="color:${SUITS[state.trumpSuit].deep}">${SUITS[state.trumpSuit].name}</b>.
+    <p>Trump is <b style="color:${SUITS[state.trumpSuit].colour}">${SUITS[state.trumpSuit].name}</b>.
     Both hands are face-up — count your winners, mind the rival's Crowns and keyword ribbons.
     An exact bid wounds ${state.rival.name.split(' ')[0]} for <b>3 + your bid</b>;
     miss, and the wound is yours.${foeRelic ? ` Their relic: <b>✦ ${foeRelic.name}</b> — ${foeRelic.text}` : ''}</p>
@@ -364,7 +377,7 @@ export function renderDraft(state) {
   <div class="screen draft-screen">
     <p class="kicker centre-kicker">THE SPOILS OF THE TABLE</p>
     <h2 class="draft-title">✦ Claim a relic ✦</h2>
-    <p class="draft-sub">${state.rival.name} is beaten. Choose one relic to carry up the Glasshouse Steps —
+    <p class="draft-sub">${state.rival.name} is beaten. Choose one relic to carry up the Ember Court —
     it bends every duel from here on. Next: <b>${nextRival.name}</b>, ${nextRival.title}.</p>
     <div class="relic-row">${cards}</div>
     <div class="draft-foot">
@@ -378,20 +391,20 @@ export function renderDraft(state) {
 export function renderEnd(state) {
   const won = state.result === 'win';
   const confetti = won ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 42 }, (_, i) =>
-    `<i style="left:${(i * 23.7) % 100}%;background:${['#ffd23f', '#c8552e', '#2e9fd8', '#3da35d'][i % 4]};animation-duration:${2.6 + (i % 7) * 0.5}s;animation-delay:-${(i % 11) * 0.4}s"></i>`).join('')}</div>` : '';
+    `<i style="left:${(i * 23.7) % 100}%;background:${['#ffd23f', '#ff7a2f', '#2fb7ff', '#58d977'][i % 4]};animation-duration:${2.6 + (i % 7) * 0.5}s;animation-delay:-${(i % 11) * 0.4}s"></i>`).join('')}</div>` : '';
   const claimed = state.claimedRelic ? draftOption(state.claimedRelic) : null;
   const owned = state.progress.relics ?? [];
   return `${backdrop(won ? 34 : 10)}${confetti}
   <div class="screen">
-    <header class="topbar"><span class="brand">🌿 VERDANT VAULT</span>
-      <span class="chip">${state.mode === 'daily' ? 'Daily Bloom' : state.mode === 'quick' ? 'Quick duel' : 'Campaign'}</span>
+    <header class="topbar"><span class="brand">🔥 EMBERFALL DUEL</span>
+      <span class="chip">${state.mode === 'daily' ? 'Daily Ember' : state.mode === 'quick' ? 'Quick duel' : 'Campaign'}</span>
       <span class="spacer"></span><span class="chip score-chip">⭐ score ${state.player.score}</span></header>
     <div class="end-layout">
       <section>
-        <p class="kicker">${won ? 'THE TABLE IS YOURS' : 'THE GLASSHOUSE GOES QUIET'}</p>
+        <p class="kicker">${won ? 'THE TABLE IS YOURS' : 'THE HEARTH GOES COLD'}</p>
         <p class="end-word ${won ? 'win' : 'loss'}">${won ? 'VICTORY!' : 'DEFEAT'}</p>
         <p class="end-sub">${won
-          ? `${state.rival.name} bows over the potting table. “${state.rival.taunt}” — not today.`
+          ? `${state.rival.name} bows over the ember table. “${state.rival.taunt}” — not today.`
           : `${state.rival.name} gathers the cards in silence. “${state.rival.taunt}” Bid truer, and return.`}</p>
         <div class="end-stats">
           <div class="stat"><b>${state.player.score}</b><span>SCORE</span></div>
@@ -420,17 +433,17 @@ export function renderEnd(state) {
 export function renderOverlay(state) {
   if (state.overlay === 'howto') {
     return `<div class="overlay"><div class="panel wide-panel">
-      <h2>How Verdant Vault works</h2>
+      <h2>How Emberfall Duel works</h2>
       <ul class="howto">
         <li><b>Open table.</b> Seven cards each, both hands face-up, one card turned up for trump. Nothing is hidden — only outplayed. Trick pips track both bids: land exactly on the gold ring.</li>
         <li><b>Bid first.</b> Name exactly how many of the 7 tricks you will take. Exact: the rival takes 3 + your bid damage. Miss: you take the miss + 2. The rival bids too.</li>
         <li><b>Tricks.</b> The leader plays, the other must follow suit if able. Highest of the led suit wins — unless trump is played, which beats everything but higher trump. Trick winner leads next.</li>
-        <li><b>Suit powers.</b> Winning with <b>Sun</b> scorches 1 life, <b>Rain</b> waters +1, <b>Fern</b> roots a +2 ward (soaks damage), <b>Bloom</b> pollinates 2 pollen + 15 score.</li>
-        <li><b>Keyword ribbons.</b> ⚡ <b>SURGE</b> Seeds (1) pay +2 pollen when played. ◉ <b>ECHO</b> Mirrors (7) repeat their suit power twice on a win. ⛨ <b>SHIELD</b> Tempests (8) raise +3 ward when they lose. ♛ <b>CROWN</b> (9) taxes the loser 1 extra life on a win.</li>
-        <li><b>Pollen.</b> Graft (3) gives your card +4 this trick — steal a trick you would lose. Mulligan (2, once a hand) swaps a card with the deck. Bloom tricks and Surge Seeds refill your purse.</li>
-        <li><b>Relic draft.</b> Win a campaign duel, claim 1 of 3 relics — more life, cheaper grafts, deeper watering, heavier Crown tax. Relics persist up the Glasshouse Steps; Quick and Daily duels lend you one. Every rival carries a signature relic, shown beside their name.</li>
-        <li><b>Win the duel</b> by reducing the rival's life to zero across hands. Climb the campaign map past all six rivals (replay anyone beaten), or chase the seeded Daily Bloom.</li>
-        <li><b>Keys:</b> <kbd>0</kbd>–<kbd>7</kbd> bid/play, <kbd>←</kbd><kbd>→</kbd> + <kbd>Enter</kbd>, <kbd>S</kbd> graft, <kbd>M</kbd> mulligan, <kbd>D</kbd> deck, <kbd>H</kbd> help, <kbd>Esc</kbd> close.</li>
+        <li><b>Suit powers.</b> Winning with <b>Ember</b> burns 1 life, <b>Tide</b> mends +1, <b>Thorn</b> raises a +2 ward (soaks damage), <b>Star</b> gathers 2 embers + 15 score.</li>
+        <li><b>Keyword ribbons.</b> ⚡ <b>SURGE</b> Sparks (1) pay +2 embers when played. ◉ <b>ECHO</b> Mirrors (7) repeat their suit power twice on a win. ⛨ <b>SHIELD</b> Storms (8) raise +3 ward when they lose. ♛ <b>CROWN</b> (9) taxes the loser 1 extra life on a win.</li>
+        <li><b>Embers.</b> Stoke (3) gives your card +4 this trick — steal a trick you would lose. Mulligan (2, once a hand) swaps a card with the deck. Star tricks and Surge Sparks refill your purse.</li>
+        <li><b>Relic draft.</b> Win a campaign duel, claim 1 of 3 relics — more life, cheaper stokes, deeper mending, heavier Crown tax. Relics persist up the Ember Court; Quick and Daily duels lend you one. Every rival carries a signature relic, shown beside their name.</li>
+        <li><b>Win the duel</b> by reducing the rival's life to zero across hands. Climb the campaign map past all six rivals (replay anyone beaten), or chase the seeded Daily Ember.</li>
+        <li><b>Keys:</b> <kbd>0</kbd>–<kbd>7</kbd> bid/play, <kbd>←</kbd><kbd>→</kbd> + <kbd>Enter</kbd>, <kbd>S</kbd> stoke, <kbd>M</kbd> mulligan, <kbd>D</kbd> deck, <kbd>H</kbd> help, <kbd>Esc</kbd> close.</li>
       </ul>
       <p style="margin-top:14px"><button class="btn primary" data-action="close-overlay">Back to the table</button></p>
     </div></div>`;
@@ -442,13 +455,13 @@ export function renderOverlay(state) {
       const cards = deck.filter((c) => c.suit === suitId)
         .map((card) => cardHtml(card, { size: 'mini', trump: suitId === state.trumpSuit && state.screen === 'table' }))
         .join('');
-      return `<div class="deck-row"><span class="deck-suit" style="color:${suit.deep}">${suit.glyph}<b>${suit.name}</b><small>${suit.power}</small></span><div class="deck-cards">${cards}</div></div>`;
+      return `<div class="deck-row"><span class="deck-suit" style="color:${suit.colour}">${suit.glyph}<b>${suit.name}</b><small>${suit.power}</small></span><div class="deck-cards">${cards}</div></div>`;
     }).join('');
     const legend = Object.values(KEYWORDS)
       .map((k) => `<span class="chip kw-chip" style="background:${k.bg};color:${k.colour}">${KEYWORD_SHORT[k.id]} — ${k.text}</span>`).join('');
     return `<div class="overlay"><div class="panel deck-panel">
-      <h2>🂡 The 36-card Verdant Vault deck</h2>
-      <p>Four suits, ranks Seed 1 to Crown 9. Keyword ribbons ride on every 1, 7, 8 and 9.</p>
+      <h2>🂡 The 36-card Emberfall deck</h2>
+      <p>Four suits, ranks Spark 1 to Crown 9. Keyword ribbons ride on every 1, 7, 8 and 9.</p>
       ${rows}
       <div class="suit-powers deck-legend">${legend}</div>
       <p><button class="btn primary" data-action="close-overlay">Back</button></p>

@@ -2,25 +2,25 @@
 // in localStorage between visits. Unlocking shows a toast on the table.
 
 export const BADGES = [
-  { id: 'first-duel', name: 'First Pollen', text: 'Finish your first duel' },
+  { id: 'first-duel', name: 'First Ember', text: 'Finish your first duel' },
   { id: 'exact-5', name: 'True Tongue', text: 'Land an exact bid of 5 or more' },
   { id: 'nil-bid', name: 'Silent Table', text: 'Win a hand bidding zero tricks' },
   { id: 'crown-clash', name: 'Crown Clash', text: 'Take a trick where two Crowns met' },
-  { id: 'burn-ko', name: 'Scorched Finish', text: 'Win a duel on Sun scorch damage' },
-  { id: 'ward-wall', name: 'The Green Wall', text: 'Hold a ward of 6 or more' },
-  { id: 'stoke-steal', name: 'Bold Graft', text: 'Steal a trick by grafting' },
-  { id: 'sweep', name: 'Seven Blooms', text: 'Take all seven tricks in a hand' },
+  { id: 'burn-ko', name: 'Burning Finish', text: 'Win a duel on Ember burn damage' },
+  { id: 'ward-wall', name: 'The Thorn Wall', text: 'Hold a ward of 6 or more' },
+  { id: 'stoke-steal', name: 'Bold Stoke', text: 'Steal a trick by stoking' },
+  { id: 'sweep', name: 'Seven Flames', text: 'Take all seven tricks in a hand' },
   { id: 'echo-double', name: 'Echo Chamber', text: 'Win a trick with an ECHO Mirror' },
-  { id: 'shield-reply', name: 'Aegis Answer', text: 'Lose a trick with a SHIELD Tempest and raise its ward' },
-  { id: 'spark-surge', name: 'Seed Surge', text: 'Play a SURGE Seed and refuel' },
+  { id: 'shield-reply', name: 'Aegis Answer', text: 'Lose a trick with a SHIELD Storm and raise its ward' },
+  { id: 'spark-surge', name: 'Spark Surge', text: 'Play a SURGE Spark and refuel' },
   { id: 'relic-bearer', name: 'Relic Bearer', text: 'Claim your first relic in the draft' },
-  { id: 'ladder-3', name: 'Halfway Up the Glasshouse', text: 'Beat the third rival' },
-  { id: 'champion', name: 'Champion of the Vault', text: 'Beat Captain Verdane' },
-  { id: 'oracle', name: 'Fate Refused', text: 'Beat the Glass Oracle' },
-  { id: 'daily', name: 'Daily Bloom', text: 'Finish a Daily Bloom run' },
+  { id: 'ladder-3', name: 'Halfway Up the Court', text: 'Beat the third rival' },
+  { id: 'champion', name: 'Champion of the Court', text: 'Beat Captain Cindervane' },
+  { id: 'oracle', name: 'Fate Refused', text: 'Beat the Ash Oracle' },
+  { id: 'daily', name: 'Daily Ember', text: 'Finish a Daily Ember run' },
 ];
 
-const KEY = 'verdant-vault-v1';
+const KEY = 'emberfall-duel-v1';
 
 function freshProgress() {
   return {

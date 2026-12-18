@@ -1,4 +1,4 @@
-// Verdant Vault hand-in program (Node 22, standard library only).
+// Emberfall Duel hand-in program (Node 22, standard library only).
 // Copies game/ and screenshots/ beside this file into /output
 // (MAKEFUN_OUTPUT_DIR outside the grader) and writes dossier.json with the
 // vendored make.fun library, so the judge reads the same dossier the gate
@@ -30,7 +30,7 @@ const caps: DossierCaps = {
 
 try {
   writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-  console.log('Verdant Vault: dossier.json written');
+  console.log('Emberfall Duel: dossier.json written');
 } catch (err) {
   if (err instanceof DossierError) console.error(`main.ts: ${err.message}`);
   else throw err;

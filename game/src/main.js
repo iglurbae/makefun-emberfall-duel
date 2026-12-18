@@ -1,4 +1,4 @@
-// main.js — Verdant Vault state machine: title + campaign map, quick and
+// main.js — Emberfall Duel state machine: title + campaign map, quick and
 // daily duels, bidding, trick play against the rival brain, keyword and
 // relic resolution, the relic draft between rivals, settlement, badges,
 // keyboard + mouse input, and deterministic screenshot scenes.
@@ -64,6 +64,7 @@ function log(line) {
 
 function showBanner(title, sub, ms = 1500) {
   state.banner = { title, sub };
+  state.floatLabel = null; // the banner carries the same news, bigger
   render();
   later(() => { state.banner = null; render(); }, ms);
 }
@@ -194,13 +195,13 @@ function playCard(who, index, stoked = false) {
   state.table[who] = { card, stoked, led: !state.table[who === 'player' ? 'foe' : 'player'] };
   state.selected = Math.max(0, Math.min(state.selected, state.playerHand.length - 1));
   state.floatLabel = null;
-  log(`${who === 'player' ? 'You play' : `${state.rival.name.split(' ')[0]} plays`} ${card.name} (${card.rank})${stoked ? ' 🌿 GRAFTED +4' : ''}${who === 'foe' && state.rivalReason ? ` — ${state.rivalReason}` : ''}.`);
+  log(`${who === 'player' ? 'You play' : `${state.rival.name.split(' ')[0]} plays`} ${card.name} (${card.rank})${stoked ? ' 🔥 STOKED +4' : ''}${who === 'foe' && state.rivalReason ? ` — ${state.rivalReason}` : ''}.`);
   // ⚡ SURGE: a Spark refuels its player the moment it lands.
   if (card.keyword === 'surge') {
     side.embers += SURGE_EMBERS;
     sounds.surge();
-    state.floatLabel = { who, text: `⚡ SURGE +${SURGE_EMBERS} pollen` };
-    log(`⚡ SURGE — ${who === 'player' ? 'you gain' : `${state.rival.name.split(' ')[0]} gains`} ${SURGE_EMBERS} pollen.`);
+    state.floatLabel = { who, text: `⚡ SURGE +${SURGE_EMBERS} embers` };
+    log(`⚡ SURGE — ${who === 'player' ? 'you gain' : `${state.rival.name.split(' ')[0]} gains`} ${SURGE_EMBERS} embers.`);
     if (who === 'player') awardBadge('spark-surge');
   }
   render();
@@ -313,7 +314,7 @@ function settleHand() {
     if (state.bidStreak >= 2) {
       const bonus = 25 * (state.bidStreak - 1);
       state.player.score += bonus;
-      log(`✿ Exact-bid streak ×${state.bidStreak} — +${bonus} score. The glasshouse applauds.`);
+      log(`🔥 Exact-bid streak ×${state.bidStreak} — +${bonus} score. The court applauds.`);
     }
     if (state.bids.player >= 5) awardBadge('exact-5');
     if (state.bids.player === 0) awardBadge('nil-bid');
@@ -427,7 +428,7 @@ const actions = {
     const today = new Date();
     const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
     startMatch('daily', 5, seed);
-    log('✿ Daily Bloom: three seeded hands against the Glass Oracle. Same deal for everyone today.');
+    log('★ Daily Ember: three seeded hands against the Ash Oracle. Same deal for everyone today.');
     render();
   },
   howto: () => { state.overlay = 'howto'; render(); },
@@ -442,7 +443,7 @@ const actions = {
     if (state.player.embers >= state.stokeCost) {
       state.stokeArmed = !state.stokeArmed;
       state.mulliganArmed = false;
-      log(state.stokeArmed ? '🌿 Graft armed: your next card gains +4.' : 'Graft lowered.');
+      log(state.stokeArmed ? '🔥 Stoke armed: your next card gains +4.' : 'Stoke lowered.');
       render();
     }
   },
@@ -535,14 +536,16 @@ function shotCover() {
   };
   state.trickWinner = 'player';
   state.bidStreak = 2;
-  state.floatLabel = { who: 'player', text: 'SCORCH −1 · ♛ CROWN TAX −2' };
-  state.banner = null; // the floating label carries it; both hands stay readable
+  state.floatLabel = null; // banner carries it, as in real play
+  // The trick-resolution banner, frozen mid-pop: the loudest beat of the
+  // duel, sitting above the trick cards so both hands stay readable.
+  state.banner = { title: '👑 CROWN CLASH!', sub: 'TRUMP CROWN TAKES IT · BURN −1 · TAX −2' };
   state.log = [
-    'You take trick 3 with Crown of Suns — SCORCH −1 · ♛ CROWN TAX −2.',
-    'Captain Verdane leads Crown of Rains (9) — cashes a sure winner.',
-    '⚡ SURGE — you gain 2 pollen.',
+    'You take trick 3 with Crown of Embers — BURN −1 · ♛ CROWN TAX −2.',
+    'Captain Cindervane leads Crown of Tides (9) — cashes a sure winner.',
+    '⚡ SURGE — you gain 2 embers.',
     'Bids revealed — you 4, Captain 3. Rival leads.',
-    'Hand 3: trump is Sun. Bid your tricks.',
+    'Hand 3: trump is Ember. Bid your tricks.',
   ];
 }
 

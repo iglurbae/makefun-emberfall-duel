@@ -1,5 +1,5 @@
 // Tiny static server for game/ (Node 22, standard library only):
-// `node serve.ts` serves Verdant Vault at http://localhost:8080.
+// `node serve.ts` serves Emberfall Duel at http://localhost:8080.
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
@@ -39,4 +39,4 @@ createServer((request, response) => {
   } catch {
     response.writeHead(404).end('not found');
   }
-}).listen(port, '127.0.0.1', () => console.log(`Verdant Vault is on http://localhost:${port}`));
+}).listen(port, '127.0.0.1', () => console.log(`Emberfall Duel is on http://localhost:${port}`));

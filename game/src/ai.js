@@ -1,7 +1,7 @@
-// ai.js — rival brains. Both hands lie face-up in the Vault, so a good rival
-// is one whose choices you can read: it estimates its tricks honestly
-// (keywords included), wins as cheaply as it can, saves trump Crowns,
-// ducks behind its SHIELD, and only grafts to steal a trick it would
+// ai.js — rival brains. Both hands lie face-up in the Ember Court, so a
+// good rival is one whose choices you can read: it estimates its tricks
+// honestly (keywords included), wins as cheaply as it can, saves trump
+// Crowns, ducks behind its SHIELD, and only stokes to steal a trick it would
 // otherwise lose by a little. Skill blurs each decision.
 
 import { cardStrength, legalCards, STOKE_BONUS } from './engine.js';
@@ -88,7 +88,7 @@ export function chooseCard(state, random) {
     return plain <= ledStrength && plain + STOKE_BONUS > ledStrength && card.suit !== trumpSuit;
   });
   if (nearMiss && needsTricks && embers.rival >= stokeCost && random() < rival.skill * rival.nerve + 0.25) {
-    return { card: nearMiss, stoke: true, reason: 'grafts to steal the trick' };
+    return { card: nearMiss, stoke: true, reason: 'stokes to steal the trick' };
   }
   // Duck: a skilled rival ducks behind its SHIELD — losing raises a ward.
   // Otherwise shed the least useful card, keeping trump and Crowns.
