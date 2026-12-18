@@ -1,35 +1,35 @@
-// cards.js — the four Emberfall suits, the 36-card deck, rank keywords and
-// card art. Suits are told apart by colour AND shape: a flame, a droplet, a
-// leaf and a star, each with its own power when it wins a trick. Four ranks
-// carry a keyword ribbon printed on the card face, so the whole table can
-// read the danger before a card is ever played.
+// cards.js — the four Verdant Vault suits, the 36-card deck, rank keywords
+// and card art. Suits are told apart by colour AND shape: a sun, a raindrop,
+// a fern frond and a bloom, each with its own power when it wins a trick.
+// Four ranks carry a keyword ribbon printed on the card face, so the whole
+// glasshouse table can read the danger before a card is ever played.
 
 export const SUITS = {
   ember: {
-    id: 'ember', name: 'Ember', glyph: '▲', colour: '#ff7a2f', deep: '#8f2d0c', tint: '#ffe3cf',
-    power: 'Burn', powerText: 'winning an Ember trick singes the rival for 1 life',
+    id: 'ember', name: 'Sun', glyph: '☀', colour: '#e8762d', deep: '#9a3d0e', tint: '#ffe8d2',
+    power: 'Scorch', powerText: 'winning a Sun trick scorches the rival for 1 life',
   },
   tide: {
-    id: 'tide', name: 'Tide', glyph: '●', colour: '#25c2ff', deep: '#0a4d7d', tint: '#d8f2ff',
-    power: 'Mend', powerText: 'winning a Tide trick mends 1 life',
+    id: 'tide', name: 'Rain', glyph: '●', colour: '#2e9fd8', deep: '#0d5a86', tint: '#d9f0fc',
+    power: 'Water', powerText: 'winning a Rain trick waters you back 1 life',
   },
   thorn: {
-    id: 'thorn', name: 'Thorn', glyph: '❦', colour: '#3fe08a', deep: '#0f5c2e', tint: '#dcffe9',
-    power: 'Ward', powerText: 'winning a Thorn trick raises a 2-point ward',
+    id: 'thorn', name: 'Fern', glyph: '❦', colour: '#3da35d', deep: '#14532d', tint: '#dcf2e2',
+    power: 'Root', powerText: 'winning a Fern trick roots a 2-point ward',
   },
   star: {
-    id: 'star', name: 'Star', glyph: '★', colour: '#ffc93f', deep: '#7a5200', tint: '#fff0c2',
-    power: 'Gather', powerText: 'winning a Star trick gathers 2 embers and 15 score',
+    id: 'star', name: 'Bloom', glyph: '✿', colour: '#d94f7a', deep: '#8e2547', tint: '#fbe0ea',
+    power: 'Pollinate', powerText: 'winning a Bloom trick gathers 2 pollen and 15 score',
   },
 };
 
 export const SUIT_IDS = Object.keys(SUITS);
 
-// Rank names run Spark (1) to Crown (9); the Crown of trump is the loudest
-// card on the table and the Kindling (2) is the classic cheap sacrifice.
+// Rank names run Seed (1) to Crown (9); the Crown of trump is the loudest
+// card on the table and the Sprout (2) is the classic cheap sacrifice.
 export const RANK_NAMES = {
-  1: 'Spark', 2: 'Kindling', 3: 'Drifter', 4: 'Lantern', 5: 'Weaver',
-  6: 'Banner', 7: 'Mirror', 8: 'Storm', 9: 'Crown',
+  1: 'Seed', 2: 'Sprout', 3: 'Sapling', 4: 'Trellis', 5: 'Weaver',
+  6: 'Standard', 7: 'Mirror', 8: 'Tempest', 9: 'Crown',
 };
 
 // Keywords: printed ribbons with real rules, resolved by engine/main.
@@ -38,7 +38,7 @@ export const RANK_NAMES = {
 export const KEYWORDS = {
   1: {
     id: 'surge', name: 'SURGE', icon: '⚡', colour: '#b45309', bg: '#fde68a',
-    text: '+2 embers the moment you play it',
+    text: '+2 pollen the moment you play it',
   },
   7: {
     id: 'echo', name: 'ECHO', icon: '◉', colour: '#5b21b6', bg: '#ddd6fe',
@@ -74,7 +74,7 @@ export function buildDeck() {
   return deck;
 }
 
-// Deterministic seeded shuffle (mulberry32) so the Daily Ember and the
+// Deterministic seeded shuffle (mulberry32) so the Daily Bloom and the
 // screenshot scenes deal the same hand every time they are opened.
 export function seededRandom(seed) {
   let state = seed >>> 0;
@@ -107,10 +107,10 @@ export function sortHand(hand, trumpSuit) {
 export function suitArt(suitId, sizeClass = '') {
   const suit = SUITS[suitId];
   const shapes = {
-    ember: '<path d="M50 4 C62 28 86 38 86 66 A36 36 0 1 1 14 66 C14 42 34 30 50 4Z" fill="COLOUR"/><path d="M50 38 C58 52 68 58 68 72 A18 18 0 1 1 32 72 C32 58 42 52 50 38Z" fill="#ffe9b0"/><path d="M50 56 C55 64 60 67 60 74 A10 10 0 1 1 40 74 C40 67 45 64 50 56Z" fill="#fff7e0"/>',
+    ember: '<g stroke="COLOUR" stroke-width="7" stroke-linecap="round"><path d="M50 4 V18 M50 82 V96 M4 50 H18 M82 50 H96 M17 17 L27 27 M73 73 L83 83 M83 17 L73 27 M27 73 L17 83"/></g><circle cx="50" cy="50" r="24" fill="COLOUR"/><circle cx="50" cy="50" r="16" fill="#ffd9a0"/><circle cx="44" cy="44" r="6" fill="#fff3d6"/>',
     tide: '<path d="M50 4 C64 34 86 50 86 68 A36 36 0 1 1 14 68 C14 50 36 34 50 4Z" fill="COLOUR"/><path d="M24 68 Q37 57 50 68 T76 68" stroke="#eaf7ff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M30 80 Q42 71 54 80 T78 80" stroke="#bfe9ff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>',
     thorn: '<path d="M88 12 C44 16 16 44 12 88 C56 84 84 56 88 12Z" fill="COLOUR"/><path d="M20 80 C38 56 58 36 82 20" stroke="#eaffea" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M38 62 L30 48 M54 46 L46 32 M68 32 L62 20" stroke="#eaffea" stroke-width="4" stroke-linecap="round" opacity=".75"/>',
-    star: '<polygon points="50,4 61,38 97,38 68,59 79,94 50,72 21,94 32,59 3,38 39,38" fill="COLOUR" stroke="#fff3c4" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="50" r="9" fill="#fff7d6"/>',
+    star: '<g fill="COLOUR"><circle cx="50" cy="24" r="17"/><circle cx="75" cy="42" r="17"/><circle cx="65" cy="71" r="17"/><circle cx="35" cy="71" r="17"/><circle cx="25" cy="42" r="17"/></g><circle cx="50" cy="50" r="14" fill="#ffd23f"/><circle cx="50" cy="50" r="7" fill="#fff3c4"/>',
   };
   const body = shapes[suitId].split('COLOUR').join(suit.colour);
   return `<svg class="suit-art ${sizeClass}" viewBox="0 0 100 100" aria-hidden="true">`

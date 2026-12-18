@@ -1,4 +1,4 @@
-// main.js — Emberfall Duel state machine: title + campaign map, quick and
+// main.js — Verdant Vault state machine: title + campaign map, quick and
 // daily duels, bidding, trick play against the rival brain, keyword and
 // relic resolution, the relic draft between rivals, settlement, badges,
 // keyboard + mouse input, and deterministic screenshot scenes.
@@ -30,6 +30,7 @@ const state = {
   trickWinner: null, selected: 0, stokeArmed: false, mulliganArmed: false, mulliganUsed: false,
   justDealt: false, suggestedBid: 3, settlement: null, result: null, counted: false,
   relics: [], draftChoices: [], claimedRelic: null, canClaim: false, floatLabel: null,
+  bidStreak: 0,
   stokeCost: STOKE_COST, foeStokeCost: STOKE_COST, mulliganCost: MULLIGAN_COST,
   random: Math.random,
 };
@@ -96,6 +97,7 @@ function startMatch(mode, rivalIndex, seed = null) {
   if (hasRelic('player', 'thorn-sigil')) state.player.ward = 4;
   if (hasRelic('foe', 'thorn-sigil')) state.foe.ward = 4;
   state.handNo = 0;
+  state.bidStreak = 0;
   state.counted = false;
   state.result = null;
   state.claimedRelic = null;
@@ -192,13 +194,13 @@ function playCard(who, index, stoked = false) {
   state.table[who] = { card, stoked, led: !state.table[who === 'player' ? 'foe' : 'player'] };
   state.selected = Math.max(0, Math.min(state.selected, state.playerHand.length - 1));
   state.floatLabel = null;
-  log(`${who === 'player' ? 'You play' : `${state.rival.name.split(' ')[0]} plays`} ${card.name} (${card.rank})${stoked ? ' 🔥 STOKED +4' : ''}${who === 'foe' && state.rivalReason ? ` — ${state.rivalReason}` : ''}.`);
+  log(`${who === 'player' ? 'You play' : `${state.rival.name.split(' ')[0]} plays`} ${card.name} (${card.rank})${stoked ? ' 🌿 GRAFTED +4' : ''}${who === 'foe' && state.rivalReason ? ` — ${state.rivalReason}` : ''}.`);
   // ⚡ SURGE: a Spark refuels its player the moment it lands.
   if (card.keyword === 'surge') {
     side.embers += SURGE_EMBERS;
     sounds.surge();
-    state.floatLabel = { who, text: `⚡ SURGE +${SURGE_EMBERS} embers` };
-    log(`⚡ SURGE — ${who === 'player' ? 'you gain' : `${state.rival.name.split(' ')[0]} gains`} ${SURGE_EMBERS} embers.`);
+    state.floatLabel = { who, text: `⚡ SURGE +${SURGE_EMBERS} pollen` };
+    log(`⚡ SURGE — ${who === 'player' ? 'you gain' : `${state.rival.name.split(' ')[0]} gains`} ${SURGE_EMBERS} pollen.`);
     if (who === 'player') awardBadge('spark-surge');
   }
   render();
@@ -250,11 +252,11 @@ function resolveTrick() {
     sounds.crown();
     log(`♛ CROWN TAX — ${loser.who === 'player' ? 'you take' : `${state.rival.name.split(' ')[0]} takes`} ${tax} bonus damage.`);
   }
-  // ⛨ SHIELD: a losing Storm still raises its ward.
+  // ⛨ SHIELD: a losing Tempest still raises its ward.
   if (loser.card.keyword === 'shield') {
     loserSide.ward += SHIELD_WARD;
     sounds.shield();
-    log(`⛨ SHIELD — ${loser.who === 'player' ? 'your' : `${state.rival.name.split(' ')[0]}'s`} Storm raises +${SHIELD_WARD} ward in defeat.`);
+    log(`⛨ SHIELD — ${loser.who === 'player' ? 'your' : `${state.rival.name.split(' ')[0]}'s`} Tempest raises +${SHIELD_WARD} ward in defeat.`);
     if (loser.who === 'player') awardBadge('shield-reply');
     state.floatLabel = { who: loser.who, text: `⛨ SHIELD +${SHIELD_WARD} ward` };
   } else {
@@ -307,9 +309,18 @@ function settleHand() {
   if (playerResult.exact) {
     sounds.exactBid();
     state.progress.stats.exactBids += 1;
+    state.bidStreak += 1;
+    if (state.bidStreak >= 2) {
+      const bonus = 25 * (state.bidStreak - 1);
+      state.player.score += bonus;
+      log(`✿ Exact-bid streak ×${state.bidStreak} — +${bonus} score. The glasshouse applauds.`);
+    }
     if (state.bids.player >= 5) awardBadge('exact-5');
     if (state.bids.player === 0) awardBadge('nil-bid');
-  } else sounds.hurt();
+  } else {
+    sounds.hurt();
+    state.bidStreak = 0;
+  }
   if (state.tricks.player === 7) awardBadge('sweep');
   log(`Hand ${state.handNo} settled: you bid ${state.bids.player}, took ${state.tricks.player}; rival bid ${state.bids.foe}, took ${state.tricks.foe}.`);
   saveProgress(state.progress);
@@ -416,7 +427,7 @@ const actions = {
     const today = new Date();
     const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
     startMatch('daily', 5, seed);
-    log('☀ Daily Ember: three seeded hands against the Ash Oracle. Same deal for everyone today.');
+    log('✿ Daily Bloom: three seeded hands against the Glass Oracle. Same deal for everyone today.');
     render();
   },
   howto: () => { state.overlay = 'howto'; render(); },
@@ -431,7 +442,7 @@ const actions = {
     if (state.player.embers >= state.stokeCost) {
       state.stokeArmed = !state.stokeArmed;
       state.mulliganArmed = false;
-      log(state.stokeArmed ? '🔥 Stoke armed: your next card gains +4.' : 'Stoke lowered.');
+      log(state.stokeArmed ? '🌿 Graft armed: your next card gains +4.' : 'Graft lowered.');
       render();
     }
   },
@@ -523,14 +534,15 @@ function shotCover() {
     player: { card: makeCard('ember', 9), stoked: true, led: false },
   };
   state.trickWinner = 'player';
-  state.floatLabel = { who: 'player', text: 'BURN −1 · ♛ CROWN TAX −2' };
+  state.bidStreak = 2;
+  state.floatLabel = { who: 'player', text: 'SCORCH −1 · ♛ CROWN TAX −2' };
   state.banner = null; // the floating label carries it; both hands stay readable
   state.log = [
-    'You take trick 3 with Crown of Embers — BURN −1 · ♛ CROWN TAX −2.',
-    'Captain Cindervane leads Crown of Tides (9) — cashes a sure winner.',
-    '⚡ SURGE — you gain 2 embers.',
+    'You take trick 3 with Crown of Suns — SCORCH −1 · ♛ CROWN TAX −2.',
+    'Captain Verdane leads Crown of Rains (9) — cashes a sure winner.',
+    '⚡ SURGE — you gain 2 pollen.',
     'Bids revealed — you 4, Captain 3. Rival leads.',
-    'Hand 3: trump is Ember. Bid your tricks.',
+    'Hand 3: trump is Sun. Bid your tricks.',
   ];
 }
 

@@ -1,4 +1,4 @@
-// engine.js — pure Emberfall rules: dealing, trick strength, suit powers,
+// engine.js — pure Verdant Vault rules: dealing, trick strength, suit powers,
 // rank keywords, bid settlement and damage. No DOM here, so the rules can
 // be unit-tested in Node exactly as the browser runs them.
 
@@ -56,16 +56,16 @@ export function legalCards(hand, ledSuit) {
 
 // What winning a trick with this suit does, described for the log and
 // applied by applySuitPower to a { life, ward, embers, score } duellist.
-// Relic bonuses ride in through opts: Tide Charm deepens Mend, Star Lens
-// sweetens Gather. ECHO simply calls this twice.
+// Relic bonuses ride in through opts: Rain Charm deepens Water, Bloom Lens
+// sweetens Pollinate. ECHO simply calls this twice.
 export function suitPower(suit, opts = {}) {
   const mend = 1 + (opts.mendBonus ?? 0);
   const gather = 2 + (opts.gatherBonus ?? 0);
   return {
-    ember: { kind: 'burn', amount: 1, label: 'BURN −1 life' },
-    tide: { kind: 'mend', amount: mend, label: `MEND +${mend} life` },
-    thorn: { kind: 'ward', amount: 2, label: 'WARD +2' },
-    star: { kind: 'gather', amount: gather, label: `GATHER +${gather} embers` },
+    ember: { kind: 'burn', amount: 1, label: 'SCORCH −1 life' },
+    tide: { kind: 'mend', amount: mend, label: `WATER +${mend} life` },
+    thorn: { kind: 'ward', amount: 2, label: 'ROOT +2 ward' },
+    star: { kind: 'gather', amount: gather, label: `POLLINATE +${gather} pollen` },
   }[suit];
 }
 
